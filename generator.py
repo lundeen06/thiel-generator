@@ -65,7 +65,7 @@ class LOTRCompanyMatcher:
                 model="gpt-3.5-turbo",
                 messages=[
                     {"role": "system", "content": """You are a company name vibe matcher. Your task is to:
-                    1. Rate how cool and fitting a LOTR term would be as a company name GIVEN THE COMPANY DESCRIPTION. MAKE SURE THE THEMES ARE SIMILAR!
+                    1. Rate how cool and fitting a LOTR term would fit as a company name GIVEN THE COMPANY DESCRIPTION. MAKE SURE THE THEMES ARE SIMILAR!
                     2. Return ONLY a precise number between 0.00 and 1.00 with two decimal places. Use the FULL range - avoid round numbers!
                     
                     Consider these weighted factors when calculating the score:
@@ -247,11 +247,9 @@ def main():
     
     matches = matcher.find_matches(company_description, wiki_page)
 
-    
-    print("\nTop LOTR-inspired name suggestions from the page:")
-    for term, score in matches:
-        print(f"{term}: {score:.2f} similarity score")
-
+    print('\n')
+    print('-' * 80)
+    print('\n')
     print(f"\n\n{matches[0][0]}: {company_description}")
     
     # Get the top match and generate a creative description
@@ -276,10 +274,13 @@ def main():
                 messages=[{"role": "user", "content": prompt}]
             )
             explanation = response.choices[0].message.content
-            print(f"\n{explanation}")
+            print(f"\n{explanation}\n")
         except Exception as e:
             print(f"\nCouldn't generate explanation: {str(e)}")
     
+    print("\nTop LOTR-inspired name suggestions from the page:")
+    for term, score in matches:
+        print(f"{term}: {score:.2f} similarity score")    
 
 if __name__ == "__main__":
     main()
