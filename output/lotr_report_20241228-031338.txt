@@ -1,0 +1,65 @@
+================================================================================
+LOTR COMPANY NAME MATCHER REPORT
+================================================================================
+
+RECOMMENDED NAME: Rivendell
+--------------------------------------------------------------------------------
+
+COMPANY DESCRIPTION:
+a decentralized autonomous organization (DAO) that distributes cheap zero-knowledge compute while maintaining ITAR compliance
+
+WHY THIS NAME WORKS:
+Named after the peaceful haven for travelers and refugees in the Lord of the Rings series, Rivendell would be the perfect name for a decentralized autonomous organization (DAO) distributing cheap zero-knowledge compute while maintaining ITAR compliance. Just as Elrond Half-elven provided a sanctuary for those seeking refuge, Rivendell DAO offers a secure space for users to access cutting-edge technology without compromising on safety or privacy. Join us at Rivendell, the Last Homely House for those in search of top-quality yet affordable computing solutions.
+
+ALL MATCHES:
+--------------------------------------------------------------------------------
+
+Rivendell - Score: 0.95
+Source: https://lotr.fandom.com/wiki/Rivendell
+Description: Rivendell, or Imladris in Sindarin, was the name of an Elven settlement in Eastern Eriador and the valley containing it. Founded by Elrond Half-elven, it was first a stronghold and refuge in the Elves' first war with Sauron in the Second Age, but in the Third Age became a renowned, peaceful haven for wayward Elves, Rangers of the North, and other travelers. From that time, it was called by some the Last Homely House in the east of the civilized lands of Eriador, or the First Homely House west of the wild lands of Rhovanion over the Misty Mountains.
+--------------------------------------------------------------------------------
+
+Faithful - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Faithful
+Description: The Faithful referred to the minority faction of Númenóreans who remained friendly with the Elves and respectful and obedient to the Valar. Their most noted leader was Elendil, the Lord of Andúnië (a major port city in northwestern Númenor), who later founded the kingdoms of Arnor and Gondor, known as the Realms in Exile]], in Middle-earth.
+--------------------------------------------------------------------------------
+
+Andúril - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Andúril
+Description: Andúril, also called the Flame of the West and the Sword Reforged, was the sword which was reforged from the shards of Narsil in Rivendell.
+--------------------------------------------------------------------------------
+
+Ainur - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Ainur
+Description: The Ainur, also known as the Holy Ones, were beings encompassing both the Valar and the Maiar. They were the first and mightiest beings created by Eru Ilúvatar long before the beginning of the World. Ainur is a Quenya word originating from Valarin and means "Holy ones". It appears to come from the word aina, meaning 'holy'. Although the origin of the second element ur is less clear, it is possible there is a link between the word 'Ainur' and the word 'Eru' as the first element 'er' means 'one', though this may not be true as there is no further elaboration on this.
+--------------------------------------------------------------------------------
+
+Maiar - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Maiar
+Description: The Maiar (singular Maia) were primordial spirits created to help the Valar shape the World in the beginning. They were numerous, though not many were named.
+--------------------------------------------------------------------------------
+
+Aman - Score: 0.88
+Source: https://lotr.fandom.com/wiki/Aman
+Description: Aman (Quenya; "blessed realm") was a continent that lay west of Middle-earth, across the great ocean Belegaer. It contained Valinor, home of the Valar and Maiar, as well as Eldamar, home to the three kindreds of Elves: the Vanyar, the Ñoldor and the Teleri. The island of Tol Eressëa lay just off the eastern shore. The Quenya name Aman is glossed as "Blessed Land",[3] "blessed, free from evil",[4] or "The Unmarred State".[5]
+--------------------------------------------------------------------------------
+
+Valinor - Score: 0.88
+Source: https://lotr.fandom.com/wiki/Valinor
+Description: Valinor (Quenya; or Valinórë [valiˈnoːre], meaning "Land of the Valar"), the Land across the Sea, was the realm of the Valar in Aman; the place to which they migrated from their former kingdom Almaren after the destruction of the Two Lamps by Melkor. It was known also as the Undying Lands, as Elves, later joined by the Ring-bearers, dwelt there in eternal bliss.
+--------------------------------------------------------------------------------
+
+Manwë - Score: 0.88
+Source: https://lotr.fandom.com/wiki/Manwë
+Description: Manwë (Quenya: "Blessed One") was the leader of the Ainur, one of the Aratar, King of the Valar, husband of Varda, brother of the Dark Lord Melkor, and King of Arda. He was also known as Súlimo, Mânawenûz, or Valahiru, and lived atop Mount Taniquetil in Valinor, the highest mountain of the world. The winds and airs were his servants. The name Manwë means "blessed one" or "blessed person", from the Quenya man ("blessed") and wë ("person").[4]
+--------------------------------------------------------------------------------
+
+Ents - Score: 0.88
+Source: https://lotr.fandom.com/wiki/Ents
+Description: Ents, also known as Onodrim (Tree-host) by the Elves, were a very old race of Middle-earth. They were apparently created at the behest of Yavanna after she learned of Aulë's children, the Dwarves, knowing that they would want to fell trees. Becoming "shepherds" of the trees, they protected certain forests from Orcs and other perils. The Elves had tales of teaching the trees and Ents to talk: although the Ents were sapient beings at the time, they did not know how to speak until the Elves taught them. Treebeard spoke of the Elves "curing the Ents of their dumbness", an unforgettable gift. They were the second of the Free Peoples of the World.
+--------------------------------------------------------------------------------
+
+Varda - Score: 0.88
+Source: https://lotr.fandom.com/wiki/Varda
+Description: "O'Elbereth, We sing to thee" by Sepide Donne Varda Elentári Biographical information Other names Elbereth, Star-Kindler, Lady of the Stars, Tintallë,Gilthoniel, Elentári, Fanuilos, Snow-white, The Kindler Titles Queen of Arda,Queen of the Stars,Queen of the Valar Birth Before the creation of Eä Death Immortal Realms Arda Spouse Manwë Weapon Powers of the Valar Physical description Race Ainur Culture Valar (Aratar) (Leader, Queen) Varda (Quenya: "Sublime" or "Lofty"), one of the mightiest of the Valier and Queen of the Valar, was an Ainu and Aratar, responsible for situating the stars in the heavens above Arda. She was also known as Elbereth (Sindarin: "Queen of the Stars"), Tintallë ("The Kindler"), or Gilthoniel, and was the spouse of Manwë, with whom she lived in Ilmarin on the summit of Taniquetil in Aman.
+--------------------------------------------------------------------------------
