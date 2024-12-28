@@ -1,6 +1,6 @@
 # LOTR Company Name Generator
 
-Generate Peter Thiel-style company names using the Lord of the Rings wiki. This tool helps create meaningful company names by finding thematic connections between your company's description and LOTR universe elements.
+Generate Peter Thiel-style company names using the Lord of the Rings wiki because it's fun. This tool helps create meaningful company names by finding thematic connections between your company's description and LOTR universe elements.
 
 ## Overview
 
@@ -77,13 +77,3 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 ## License
 
 This project is open source and available under the MIT License.
-
-## Acknowledgments
-
-- Built using the LOTR Fandom Wiki
-- Powered by OpenAI's GPT-3.5
-- Inspired by Peter Thiel's company naming conventions
-
-## Note
-
-This is a fun project that combines tech startup culture with Tolkien's mythology. Use the generated names responsibly and ensure they don't infringe on any existing trademarks or copyrights.

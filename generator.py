@@ -65,23 +65,25 @@ class LOTRCompanyMatcher:
                 messages=[
                     {"role": "system", "content": """You are a company name vibe matcher. Your task is to:
                     1. Rate how cool and fitting a Norse mythology term would be as a company name, comparing it to a company description. ENSURE thematic similarity!
-                    2. Return ONLY a number between 0.00 and 1.00 (e.g. '0.70' or '0.25') with two decimal places.
+                    2. Return ONLY a precise number between 0.00 and 1.00 with two decimal places. Use the FULL range - avoid round numbers!
                     
-                    Consider these factors when rating:
-                    - How epic and memorable the Norse term sounds
-                    - Whether the term's associations match the company's domain 
-                    - The term's symbolic power (e.g., 'Yggdrasil' suggests interconnection and growth)
+                    Consider these weighted factors when calculating the score:
+                    - Thematic match (40%): How well the term's meaning aligns with the company's purpose
+                    - Name appeal (35%): How epic and memorable the Norse term sounds as a company name
+                    - Market fit (25%): Whether the term would resonate with the company's target audience
                     
-                    Examples:
-                    - 1.00: Perfect match (e.g., 'Mjolnir' for an energy/power company - the hammer channels immense power)
-                    - 0.75: Strong match (e.g., 'Heimdall' for a security company - the all-seeing guardian)
-                    - 0.50: Poor match (e.g., 'Bifrost' for a pet food company - rainbow bridge has little connection)
-                    - 0.25: Bad match (e.g., 'Fenrir' for a children's toy company - destructive wolf is inappropriate)
+                    Example scores and why:
+                    - 0.93: 'Mjolnir' for an energy company (near-perfect power symbolism)
+                    - 0.82: 'Heimdall' for a cybersecurity firm (strong guardian theme)
+                    - 0.67: 'Yggdrasil' for a social network (good growth symbolism but hard to pronounce)
+                    - 0.48: 'Bifrost' for a logistics company (decent bridge connection but mythological baggage)
+                    - 0.34: 'Fenrir' for a pet daycare (wolf theme fits but negative connotations)
+                    - 0.16: 'Odin' for a children's toy company (inappropriate war/death associations)
                     
-                    IMPORTANT: Response must be EXACTLY in format '0.XX'. Focus on the term's coolness as a company name more than literal meaning."""},
+                    CRITICAL: Your response must be EXACTLY in format '0.XX' - use precise, non-rounded numbers like 0.73, 0.28, 0.91, 0.45, 0.87, etc."""},
                     {"role": "user", "content": f"Company Description: {text1}\nNorse Term & Description: {text2}"}
                 ],
-                temperature=0.3,
+                temperature=0.5,
                 max_tokens=10
             )
             
@@ -105,23 +107,30 @@ class LOTRCompanyMatcher:
             return 0.00
 
     def get_page_description(self, url: str) -> str:
-        """Fetches the first meaningful paragraph from a wiki page."""
+        """Fetches the first meaningful paragraphs from a wiki page that start with the term name."""
         try:
             response = requests.get(url)
             soup = BeautifulSoup(response.content, 'html.parser')
-            content = soup.find('div', class_='mw-parser-output')
+            content = soup.find('main')
             
             if not content:
                 return ""
             
-            # Find the first non-empty paragraph that's not a navigation note
-            for paragraph in content.find_all('p', recursive=False):
-                # Skip empty paragraphs or those with specific classes
-                if (paragraph.text.strip() and 
-                    not paragraph.get('class', []) and  # Skip paragraphs with classes (often metadata)
-                    len(paragraph.text.strip()) > 50):   # Ensure it's a substantial paragraph
+            # Extract term name from URL
+            term_name = url.split('/')[-1].replace('_', ' ')
+            
+            # Find paragraphs that start with the term name in bold
+            relevant_paragraphs = []
+            for paragraph in content.find_all('p'):
+                if paragraph.find('b') and term_name.lower() in paragraph.find('b').text.lower():
                     # Remove newlines and normalize whitespace
-                    return ' '.join(paragraph.text.strip().split())
+                    clean_text = ' '.join(paragraph.text.strip().split())
+                    if clean_text:  # Only add non-empty paragraphs
+                        relevant_paragraphs.append(clean_text)
+            
+            # Return first few relevant paragraphs combined
+            if relevant_paragraphs:
+                return ' '.join(relevant_paragraphs[:2])  # Limit to first 2 paragraphs
             
             return ""
         except Exception as e:
@@ -166,18 +175,40 @@ class LOTRCompanyMatcher:
         
         # Write results to CSV
         timestamp = time.strftime("%Y%m%d-%H%M%S")
-        csv_filename = f"lotr_matches_{timestamp}.csv"
+        csv_filename = f"output/lotr_matches_{timestamp}.csv"
+        txt_filename = f"output/lotr_report_{timestamp}.txt"
+        os.makedirs('output', exist_ok=True)
+
+        # Sort results by similarity
+        sorted_results = sorted(results_data, key=lambda x: x['similarity'], reverse=True)
+        
+        # Write CSV as before
         with open(csv_filename, 'w', newline='', encoding='utf-8') as csvfile:
-            fieldnames = ['term', 'webpage', 'description', 'similarity']
+            fieldnames = ['similarity', 'term', 'webpage', 'description',]
             writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
             writer.writeheader()
-            # Sort by similarity before writing
-            sorted_results = sorted(results_data, key=lambda x: x['similarity'], reverse=True)
             writer.writerows(sorted_results)
+
+        # Write text report
+        with open(txt_filename, 'w', encoding='utf-8') as txtfile:
+            txtfile.write("=" * 80 + "\n")
+            txtfile.write("LOTR COMPANY NAME MATCHER REPORT\n")
+            txtfile.write("=" * 80 + "\n\n")
+            
+            txtfile.write("COMPANY DESCRIPTION:\n")
+            txtfile.write(f"{company_description}\n\n")
+            
+            txtfile.write("TOP MATCHES:\n")
+            txtfile.write("-" * 80 + "\n")
+            
+            for result in sorted_results[:top_n]:
+                txtfile.write(f"\n{result['term']} - Score: {result['similarity']:.2f}\n")
+                txtfile.write(f"Source: {result['webpage']}\n")
+                txtfile.write(f"Description: {result['description']}\n")
+                txtfile.write("-" * 80 + "\n")
         
-        print(f"\nResults saved to {csv_filename}")
+        print(f"\nDetailed report saved to {txt_filename}")
         
-        # Return top N matches as before
         return sorted(matches, key=lambda x: x[1], reverse=True)[:top_n]
 
 def main():
@@ -189,10 +220,40 @@ def main():
     wiki_page = 'https://lotr.fandom.com/wiki/The_Lord_of_the_Rings'          # use example page
     
     matches = matcher.find_matches(company_description, wiki_page)
+
     
     print("\nTop LOTR-inspired name suggestions from the page:")
     for term, score in matches:
         print(f"{term}: {score:.2f} similarity score")
+
+    print(f"\n\n{matches[0][0]}: {company_description}")
+    
+    # Get the top match and generate a creative description
+    if matches:
+        top_term, top_score = matches[0]
+        
+        # Get the description for the top term from results_data
+        top_term_data = next(r for r in sorted_results if r['term'] == top_term)
+        term_description = top_term_data['description']
+        
+        prompt = f"""Write a creative and compelling 2-3 sentence explanation for why '{top_term}' would make 
+        a good company name for: {company_description}
+
+        Here is the description of {top_term} from LOTR:
+        {term_description}
+        
+        Keep the tone professional but playful, and reference the LOTR description in your explanation."""
+        
+        try:
+            response = matcher.client.chat.completions.create(
+                model="gpt-3.5-turbo",
+                messages=[{"role": "user", "content": prompt}]
+            )
+            explanation = response.choices[0].message.content
+            print(f"\n\n{explanation}")
+        except Exception as e:
+            print(f"\nCouldn't generate explanation: {str(e)}")
+    
 
 if __name__ == "__main__":
     main()
