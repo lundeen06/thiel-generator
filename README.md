@@ -1,5 +1,7 @@
-# LOTR Company Name Generator
-
+# Thiel Company Name Generator
+<p align="center">
+  <img src="https://capitalandmain.com/wp-content/uploads/2023/01/Thiel_03.jpg" width="600" alt="Peter Thiel">
+</p>
 Generate Peter Thiel-style company names using the Lord of the Rings wiki because it's fun. This tool helps create meaningful company names by finding thematic connections between your company's description and LOTR universe elements.
 
 ## Overview
