@@ -1,0 +1,65 @@
+================================================================================
+LOTR COMPANY NAME MATCHER REPORT
+================================================================================
+
+RECOMMENDED NAME: Celebrimbor
+--------------------------------------------------------------------------------
+
+COMPANY DESCRIPTION:
+an easy-to-carry, minimal but solidly designed epipen the size of a credit card that fits right in your wallet
+
+WHY THIS NAME WORKS:
+Just like Celebrimbor, the master smith of the Elves in Middle-earth, our easy-to-carry epipen is crafted with precision and care. With a design as sleek and minimal as the Elven rings of power he created, Celebrimbor epitomizes strength and reliability. Carry the essence of Elven craftsmanship with you in your wallet, ready to protect you in times of need.
+
+ALL MATCHES:
+--------------------------------------------------------------------------------
+
+Celebrimbor - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Celebrimbor
+Description: Celebrimbor, by Marya Filatova Celebrimbor Biographical information Other names Telperinquar (Quenya) Titles Prince of the Ñoldor,Lord of Eregion, Lord of the Gwaith-i-Mírdain Birth During the Years of the Trees in Aman Rule SA 750 - 1697 (for 947 years) Death SA 1697, Ost-in-Edhil[1][2] (killed by Sauron) Realms Eldamar, Himlad,Nargothrond, Gondolin,Eregion Spouse Never married (loved Galadriel) Physical description Race Elves Hair Dark Eyes Grey Culture Ñoldor (House of Fëanor)Elves of Eregion (Gwaith-i-Mírdain) Media portrayal Actor Charles Edwards Voice Alastair Duncan (Middle-earth: Shadow of Mordor and Middle-earth: Shadow of War) Celebrimbor was a Ñoldorin prince and the last in the line of the House of Fëanor, who lived in Middle-earth. He was a ruler of Eregion in the Second Age, and a master smith. He is remembered primarily for his creation of the Three Rings of Power: Nenya, Vilya, and Narya, but also he made the second Elfstone (in one version of history) for Galadriel, who would later give it to Aragorn. His father-name was Telperinquar, which means "Silver fist" or "Hand of silver" in Quenya. It comes from the words telpë ("silver") and quár ("fist"). His mother-name is untold. The name Celebrimbor is the Sindarin translation of his father name, of the roots celeb ("silver") and baur ("fist").[6][7]
+--------------------------------------------------------------------------------
+
+Rivendell - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Rivendell
+Description: Rivendell, or Imladris in Sindarin, was the name of an Elven settlement in Eastern Eriador and the valley containing it. Founded by Elrond Half-elven, it was first a stronghold and refuge in the Elves' first war with Sauron in the Second Age, but in the Third Age became a renowned, peaceful haven for wayward Elves, Rangers of the North, and other travelers. From that time, it was called by some the Last Homely House in the east of the civilized lands of Eriador, or the First Homely House west of the wild lands of Rhovanion over the Misty Mountains.
+--------------------------------------------------------------------------------
+
+Aman - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Aman
+Description: Aman (Quenya; "blessed realm") was a continent that lay west of Middle-earth, across the great ocean Belegaer. It contained Valinor, home of the Valar and Maiar, as well as Eldamar, home to the three kindreds of Elves: the Vanyar, the Ñoldor and the Teleri. The island of Tol Eressëa lay just off the eastern shore. The Quenya name Aman is glossed as "Blessed Land",[3] "blessed, free from evil",[4] or "The Unmarred State".[5]
+--------------------------------------------------------------------------------
+
+Treebeard - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Treebeard
+Description: Treebeard, also known as Fangorn, was the oldest of the Ents left in Middle-earth, an ancient tree-like being who was a "shepherd of trees". He had a very tall and stiff-limbed appearance, with bark-like skin and leafy hair.
+--------------------------------------------------------------------------------
+
+Silmarils - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Silmarils
+Description: The Silmarils (originally called Silmarilli in Quenya), also known as the Jewels of Fëanor, were a set of three gems crafted by Fëanor from essence of the Two Trees of Valinor, Laurelin and Telperion, during the Years of the Trees of the First Age. They were the most prized of all the wonders crafted by the Elves and were coveted by many. It was said that the fate of Arda was woven about the Silmarils.
+--------------------------------------------------------------------------------
+
+Ainur - Score: 0.89
+Source: https://lotr.fandom.com/wiki/Ainur
+Description: The Ainur, also known as the Holy Ones, were beings encompassing both the Valar and the Maiar. They were the first and mightiest beings created by Eru Ilúvatar long before the beginning of the World. Ainur is a Quenya word originating from Valarin and means "Holy ones". It appears to come from the word aina, meaning 'holy'. Although the origin of the second element ur is less clear, it is possible there is a link between the word 'Ainur' and the word 'Eru' as the first element 'er' means 'one', though this may not be true as there is no further elaboration on this.
+--------------------------------------------------------------------------------
+
+Elven-smiths - Score: 0.88
+Source: https://lotr.fandom.com/wiki/Elven-smiths
+Description: Elven-smiths
+--------------------------------------------------------------------------------
+
+Varda - Score: 0.88
+Source: https://lotr.fandom.com/wiki/Varda
+Description: "O'Elbereth, We sing to thee" by Sepide Donne Varda Elentári Biographical information Other names Elbereth, Star-Kindler, Lady of the Stars, Tintallë,Gilthoniel, Elentári, Fanuilos, Snow-white, The Kindler Titles Queen of Arda,Queen of the Stars,Queen of the Valar Birth Before the creation of Eä Death Immortal Realms Arda Spouse Manwë Weapon Powers of the Valar Physical description Race Ainur Culture Valar (Aratar) (Leader, Queen) Varda (Quenya: "Sublime" or "Lofty"), one of the mightiest of the Valier and Queen of the Valar, was an Ainu and Aratar, responsible for situating the stars in the heavens above Arda. She was also known as Elbereth (Sindarin: "Queen of the Stars"), Tintallë ("The Kindler"), or Gilthoniel, and was the spouse of Manwë, with whom she lived in Ilmarin on the summit of Taniquetil in Aman.
+--------------------------------------------------------------------------------
+
+Valinor - Score: 0.85
+Source: https://lotr.fandom.com/wiki/Valinor
+Description: Valinor (Quenya; or Valinórë [valiˈnoːre], meaning "Land of the Valar"), the Land across the Sea, was the realm of the Valar in Aman; the place to which they migrated from their former kingdom Almaren after the destruction of the Two Lamps by Melkor. It was known also as the Undying Lands, as Elves, later joined by the Ring-bearers, dwelt there in eternal bliss.
+--------------------------------------------------------------------------------
+
+Narsil - Score: 0.85
+Source: https://lotr.fandom.com/wiki/Narsil
+Description: Narsil was a longsword wielded by King Elendil during the War of the Last Alliance, and used by his son, Isildur, to cut the One Ring from Sauron's hand during the final battle of that war, being shattered in the process. It consequently was known as the Sword that was Broken. All the Followers of Númenor are accused of treachery by Ar-Pharazôn and are then arrested by the king's guards. Elendil goes to the queen, asking her to flee with him to the west of the island. She refuses to leave her people, but offers them the Narsil sword and asks them to leave the city.
+--------------------------------------------------------------------------------
