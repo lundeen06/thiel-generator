@@ -17,6 +17,7 @@ class LOTRCompanyMatcher:
             raise ValueError("OpenAI API key not found in environment variables")
         self.client = OpenAI()
         self.base_url = "https://lotr.fandom.com"
+        self.results_data = []  # Initialize results_data as empty list
 
     def get_linked_terms(self, page_url: str) -> List[str]:
         """Scrapes LOTR wiki page for all linked terms within the main content."""
@@ -47,7 +48,7 @@ class LOTRCompanyMatcher:
                             if term not in seen_terms:
                                 linked_terms.append({
                                     "term": term,
-                                    "url": self.base_url + link['href']
+                                    "url": f"{self.base_url}/wiki/{term}"
                                 })
                                 seen_terms.add(term)
             
@@ -64,13 +65,13 @@ class LOTRCompanyMatcher:
                 model="gpt-3.5-turbo",
                 messages=[
                     {"role": "system", "content": """You are a company name vibe matcher. Your task is to:
-                    1. Rate how cool and fitting a Norse mythology term would be as a company name, comparing it to a company description. ENSURE thematic similarity!
+                    1. Rate how cool and fitting a LOTR term would be as a company name GIVEN THE COMPANY DESCRIPTION. MAKE SURE THE THEMES ARE SIMILAR!
                     2. Return ONLY a precise number between 0.00 and 1.00 with two decimal places. Use the FULL range - avoid round numbers!
                     
                     Consider these weighted factors when calculating the score:
-                    - Thematic match (40%): How well the term's meaning aligns with the company's purpose
-                    - Name appeal (35%): How epic and memorable the Norse term sounds as a company name
-                    - Market fit (25%): Whether the term would resonate with the company's target audience
+                    - Thematic match (50%): How well the term's meaning aligns with the company's purpose
+                    - Name appeal (30%): How epic and memorable the Norse term sounds as a company name
+                    - Market fit (20%): Whether the term would resonate with the company's target audience
                     
                     Example scores and why:
                     - 0.93: 'Mjolnir' for an energy company (near-perfect power symbolism)
@@ -140,7 +141,7 @@ class LOTRCompanyMatcher:
     def find_matches(self, company_description: str, wiki_page_url: str, top_n: int = 10) -> List[Tuple[str, float]]:
         """Finds LOTR terms from a specific wiki page that best match the company description."""
         matches = []
-        results_data = []  # Store all results for CSV
+        self.results_data = []  # Reset results data
         
         # Get all linked terms from the specified wiki page
         linked_terms = self.get_linked_terms(wiki_page_url)
@@ -166,7 +167,7 @@ class LOTRCompanyMatcher:
             matches.append((term_info['term'], similarity))
             
             # Store complete information for CSV
-            results_data.append({
+            self.results_data.append({
                 'similarity': similarity,
                 'term': term_info['term'],
                 'webpage': term_info['url'],
@@ -180,25 +181,43 @@ class LOTRCompanyMatcher:
         os.makedirs('output', exist_ok=True)
 
         # Sort results by similarity
-        sorted_results = sorted(results_data, key=lambda x: x['similarity'], reverse=True)
-        
-        # Write CSV as before
-        with open(csv_filename, 'w', newline='', encoding='utf-8') as csvfile:
-            fieldnames = ['similarity', 'term', 'webpage', 'description',]
-            writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-            writer.writeheader()
-            writer.writerows(sorted_results)
+        sorted_results = sorted(self.results_data, key=lambda x: x['similarity'], reverse=True)
 
+        # Get explanation for top match
+        top_match = sorted_results[0]
+        prompt = f"""Write a creative and compelling 2-3 sentence explanation for why '{top_match['term']}' would make 
+        a good company name for: {company_description}
+
+        Here is the description of {top_match['term']} from LOTR:
+        {top_match['description']}
+        
+        Keep the tone professional but playful, and reference the LOTR description in your explanation."""
+        
+        try:
+            response = self.client.chat.completions.create(
+                model="gpt-3.5-turbo",
+                messages=[{"role": "user", "content": prompt}]
+            )
+            explanation = response.choices[0].message.content
+        except Exception as e:
+            explanation = f"Could not generate explanation: {str(e)}"
+        
         # Write text report
         with open(txt_filename, 'w', encoding='utf-8') as txtfile:
             txtfile.write("=" * 80 + "\n")
             txtfile.write("LOTR COMPANY NAME MATCHER REPORT\n")
             txtfile.write("=" * 80 + "\n\n")
             
+            txtfile.write(f"RECOMMENDED NAME: {top_match['term']}\n")
+            txtfile.write("-" * 80 + "\n\n")
+            
             txtfile.write("COMPANY DESCRIPTION:\n")
             txtfile.write(f"{company_description}\n\n")
             
-            txtfile.write("TOP MATCHES:\n")
+            txtfile.write("WHY THIS NAME WORKS:\n")
+            txtfile.write(f"{explanation}\n\n")
+            
+            txtfile.write("ALL MATCHES:\n")
             txtfile.write("-" * 80 + "\n")
             
             for result in sorted_results[:top_n]:
@@ -206,6 +225,13 @@ class LOTRCompanyMatcher:
                 txtfile.write(f"Source: {result['webpage']}\n")
                 txtfile.write(f"Description: {result['description']}\n")
                 txtfile.write("-" * 80 + "\n")
+        
+        # Write CSV as before
+        with open(csv_filename, 'w', newline='', encoding='utf-8') as csvfile:
+            fieldnames = ['similarity', 'term', 'webpage', 'description']
+            writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(sorted_results)
         
         print(f"\nDetailed report saved to {txt_filename}")
         
@@ -232,8 +258,8 @@ def main():
     if matches:
         top_term, top_score = matches[0]
         
-        # Get the description for the top term from results_data
-        top_term_data = next(r for r in sorted_results if r['term'] == top_term)
+        # Get the description for the top term from matcher's results
+        top_term_data = next(r for r in matcher.results_data if r['term'] == top_term)
         term_description = top_term_data['description']
         
         prompt = f"""Write a creative and compelling 2-3 sentence explanation for why '{top_term}' would make 
@@ -250,7 +276,7 @@ def main():
                 messages=[{"role": "user", "content": prompt}]
             )
             explanation = response.choices[0].message.content
-            print(f"\n\n{explanation}")
+            print(f"\n{explanation}")
         except Exception as e:
             print(f"\nCouldn't generate explanation: {str(e)}")
     
