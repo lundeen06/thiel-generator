@@ -84,7 +84,7 @@ class LOTRCompanyMatcher:
                     CRITICAL: Your response must be EXACTLY in format '0.XX' - use precise, non-rounded numbers like 0.73, 0.28, 0.91, 0.45, 0.87, etc."""},
                     {"role": "user", "content": f"Company Description: {text1}\nNorse Term & Description: {text2}"}
                 ],
-                temperature=0.5,
+                temperature=0.35,
                 max_tokens=10
             )
             
