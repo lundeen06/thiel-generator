@@ -70,19 +70,21 @@ class LOTRCompanyMatcher:
                     
                     Consider these weighted factors when calculating the score:
                     - Thematic match (50%): How well the term's meaning aligns with the company's purpose
-                    - Name appeal (30%): How epic and memorable the Norse term sounds as a company name
+                    - Name appeal (30%): How epic and memorable the term sounds as a company name
                     - Market fit (20%): Whether the term would resonate with the company's target audience
                     
+                    IMPORTANT: Give higher scores to names that match the company product type. For example, an item should match to items, while a virtual place could map to a place. They tend to make better company names.
+                    
                     Example scores and why:
-                    - 0.93: 'Mjolnir' for an energy company (near-perfect power symbolism)
-                    - 0.82: 'Heimdall' for a cybersecurity firm (strong guardian theme)
-                    - 0.67: 'Yggdrasil' for a social network (good growth symbolism but hard to pronounce)
-                    - 0.48: 'Bifrost' for a logistics company (decent bridge connection but mythological baggage)
-                    - 0.34: 'Fenrir' for a pet daycare (wolf theme fits but negative connotations)
-                    - 0.16: 'Odin' for a children's toy company (inappropriate war/death associations)
+                    - 0.94: 'Brisingamen' for a jewelry company (perfect match - Freya's legendary necklace)
+                    - 0.89: 'Mjolnir' for a cybersecurity firm (strong protection symbolism from Thor's hammer)
+                    - 0.82: 'Odin's Eye' for a data analytics company (wisdom/sight/knowledge theme)
+                    - 0.65: 'Valhalla' for an architecture firm (grand hall theme fits but place names less ideal)
+                    - 0.42: 'Nidavellir' for a mining company (dwarf realm/forging theme fits but dark undertones)
+                    - 0.23: 'Helheim' for a daycare center (inappropriate underworld themes)
                     
                     CRITICAL: Your response must be EXACTLY in format '0.XX' - use precise, non-rounded numbers like 0.73, 0.28, 0.91, 0.45, 0.87, etc."""},
-                    {"role": "user", "content": f"Company Description: {text1}\nNorse Term & Description: {text2}"}
+                    {"role": "user", "content": f"Company Description: {text1}\nLOTR Term & Description: {text2}"}
                 ],
                 temperature=0.35,
                 max_tokens=10
