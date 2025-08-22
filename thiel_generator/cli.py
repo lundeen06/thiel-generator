@@ -12,7 +12,7 @@ from dotenv import load_dotenv, set_key
 import time
 import sys
 
-from core import LOTRCompanyMatcher
+from .core import LOTRCompanyMatcher
 
 console = Console()
 

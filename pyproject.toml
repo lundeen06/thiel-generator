@@ -33,7 +33,7 @@ dependencies = [
 ]
 
 [project.scripts]
-thiel-generator = "cli:main"
+thiel-generator = "thiel_generator.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/lundeen06/thiel-generator"
