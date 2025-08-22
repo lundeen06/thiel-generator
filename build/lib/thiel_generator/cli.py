@@ -31,7 +31,19 @@ def show_banner():
 
 def setup_api_key() -> str:
     """Setup OpenAI API key with validation."""
-    load_dotenv()
+    # Try multiple locations for .env file
+    env_paths = [
+        os.path.expanduser("~/.thiel-generator.env"),  # Home directory
+        ".env",  # Current directory
+        os.path.join(os.path.dirname(__file__), ".env")  # Package directory
+    ]
+    
+    # Load from any existing .env file
+    for env_path in env_paths:
+        if os.path.exists(env_path):
+            load_dotenv(env_path)
+            break
+    
     api_key = os.getenv('OPENAI_API_KEY')
     
     if not api_key:
@@ -45,8 +57,8 @@ def setup_api_key() -> str:
             console.print("[bold red]❌ API key cannot be empty![/bold red]")
             raise click.Abort()
         
-        # Save to .env file
-        env_path = ".env"
+        # Save to home directory .env file for persistence
+        env_path = os.path.expanduser("~/.thiel-generator.env")
         if os.path.exists(env_path):
             set_key(env_path, "OPENAI_API_KEY", api_key)
         else:
