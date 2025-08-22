@@ -280,12 +280,16 @@ class TermGraph:
         }
 
 class LOTRCompanyMatcher:
-    def __init__(self):
-        load_dotenv()
-        self.openai_api_key = os.getenv('OPENAI_API_KEY')
-        if not self.openai_api_key:
-            raise ValueError("OpenAI API key not found in environment variables")
-        self.client = OpenAI()
+    def __init__(self, api_key: str = None):
+        if api_key:
+            self.openai_api_key = api_key
+        else:
+            load_dotenv()
+            self.openai_api_key = os.getenv('OPENAI_API_KEY')
+            if not self.openai_api_key:
+                raise ValueError("OpenAI API key not found in environment variables or provided directly")
+        
+        self.client = OpenAI(api_key=self.openai_api_key)
         self.base_url = "https://lotr.fandom.com"
         self.results_data = []  # Initialize results_data as empty list
         
@@ -536,43 +540,48 @@ class LOTRCompanyMatcher:
         candidates.sort(key=lambda x: x['pre_filter_score'], reverse=True)
         top_candidates = candidates[:max_candidates]
         
-        print(f"\nPre-filtering: {len(all_terms)} terms -> {len(top_candidates)} candidates")
-        if top_candidates:
-            print(f"Top candidate: {top_candidates[0]['term_data']['term']} (score: {top_candidates[0]['pre_filter_score']:.3f})")
-        
         return [c['term_data'] for c in top_candidates]
 
-    def find_matches(self, company_description: str, wiki_page_url: str, top_n: int = 10) -> List[Tuple[str, float]]:
+    def find_matches(self, company_description: str, wiki_page_url: str = None, top_n: int = 10, progress_callback=None) -> List[Tuple[str, float]]:
         """Finds LOTR terms from a specific wiki page that best match the company description."""
         matches = []
         self.results_data = []  # Reset results data
         
+        if wiki_page_url is None:
+            wiki_page_url = 'https://lotr.fandom.com/wiki/The_Lord_of_the_Rings'
+        
         # Get all linked terms from the specified wiki page
+        if progress_callback:
+            progress_callback("Scraping LOTR wiki for terms...")
         linked_terms = self.get_linked_terms(wiki_page_url)
-        print(f"\nFound {len(linked_terms)} total terms from wiki page")
+        
+        if progress_callback:
+            progress_callback(f"Found {len(linked_terms)} total terms from wiki page")
         
         # PRE-FILTER: Reduce to top candidates using fast heuristics
+        if progress_callback:
+            progress_callback("Pre-filtering terms using smart heuristics...")
         filtered_terms = self.pre_filter_terms(company_description, linked_terms, max_candidates=30)
         
-        print(f"\nComparing company description: '{company_description}'")
-        print(f"Running expensive semantic analysis on {len(filtered_terms)} pre-filtered candidates...")
+        if progress_callback:
+            progress_callback(f"Running AI analysis on {len(filtered_terms)} top candidates...")
         
         # Compare company description with each PRE-FILTERED term
-        for term_info in filtered_terms:
+        for i, term_info in enumerate(filtered_terms):
+            if progress_callback:
+                progress_callback(f"Analyzing '{term_info['term']}' ({i+1}/{len(filtered_terms)})")
+            
             # Fetch the description from the term's page
             term_description = self.get_page_description(term_info['url'])
             
             if not term_description:
                 term_description = term_info['term']
             
-            print(f"\nComparing with term: '{term_info['term']}'")
-            print(f"Term description: '{term_description[:100]}...'")
-            
             similarity = self.get_semantic_similarity(
                 company_description,
                 f"{term_info['term']}: {term_description}"
             )
-            print(f"Similarity score: {similarity:.2f}")
+            
             matches.append((term_info['term'], similarity))
             
             # Store complete information for CSV
@@ -583,22 +592,86 @@ class LOTRCompanyMatcher:
                 'description': term_description,
             })
         
-        # Write results to CSV
-        timestamp = time.strftime("%Y%m%d-%H%M%S")
-        csv_filename = f"output/lotr_matches_{timestamp}.csv"
-        txt_filename = f"output/lotr_report_{timestamp}.txt"
-        os.makedirs('output', exist_ok=True)
-
         # Sort results by similarity
         sorted_results = sorted(self.results_data, key=lambda x: x['similarity'], reverse=True)
+        self.results_data = sorted_results  # Store sorted results
+        
+        return sorted(matches, key=lambda x: x[1], reverse=True)[:top_n]
+    
+    def save_results(self, company_description: str, matches: List[Tuple[str, float]], output_dir: str = "output") -> Tuple[str, str]:
+        """Save results to CSV and text files. Returns (csv_path, txt_path)."""
+        timestamp = time.strftime("%Y%m%d-%H%M%S")
+        csv_filename = f"{output_dir}/lotr_matches_{timestamp}.csv"
+        txt_filename = f"{output_dir}/lotr_report_{timestamp}.txt"
+        os.makedirs(output_dir, exist_ok=True)
 
         # Get explanation for top match
-        top_match = sorted_results[0]
-        prompt = f"""Write a creative and compelling 2-3 sentence explanation for why '{top_match['term']}' would make 
+        if self.results_data:
+            top_match = self.results_data[0]
+            prompt = f"""Write a creative and compelling 2-3 sentence explanation for why '{top_match['term']}' would make 
+            a good company name for: {company_description}
+
+            Here is the description of {top_match['term']} from LOTR:
+            {top_match['description']}
+            
+            Keep the tone professional but playful, and reference the LOTR description in your explanation."""
+            
+            try:
+                response = self.client.responses.create(
+                    model="gpt-5-mini",
+                    input=prompt,
+                    reasoning={"effort": "minimal"},
+                    text={"verbosity": "medium"}
+                )
+                explanation = response.output_text
+            except Exception as e:
+                explanation = f"Could not generate explanation: {str(e)}"
+        else:
+            explanation = "No matches found."
+        
+        # Write text report
+        with open(txt_filename, 'w', encoding='utf-8') as txtfile:
+            txtfile.write("=" * 80 + "\n")
+            txtfile.write("LOTR COMPANY NAME MATCHER REPORT\n")
+            txtfile.write("=" * 80 + "\n\n")
+            
+            if self.results_data:
+                txtfile.write(f"RECOMMENDED NAME: {self.results_data[0]['term']}\n")
+                txtfile.write("-" * 80 + "\n\n")
+                
+                txtfile.write("COMPANY DESCRIPTION:\n")
+                txtfile.write(f"{company_description}\n\n")
+                
+                txtfile.write("WHY THIS NAME WORKS:\n")
+                txtfile.write(f"{explanation}\n\n")
+                
+                txtfile.write("ALL MATCHES:\n")
+                txtfile.write("-" * 80 + "\n")
+                
+                for result in self.results_data:
+                    txtfile.write(f"\n{result['term']} - Score: {result['similarity']:.2f}\n")
+                    txtfile.write(f"Source: {result['webpage']}\n")
+                    txtfile.write(f"Description: {result['description']}\n")
+                    txtfile.write("-" * 80 + "\n")
+            else:
+                txtfile.write("No matches found.\n")
+        
+        # Write CSV
+        with open(csv_filename, 'w', newline='', encoding='utf-8') as csvfile:
+            fieldnames = ['similarity', 'term', 'webpage', 'description']
+            writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(self.results_data)
+        
+        return csv_filename, txt_filename
+
+    def get_explanation_for_match(self, company_description: str, term: str, term_description: str) -> str:
+        """Generate a creative explanation for why a term makes a good company name."""
+        prompt = f"""Write a creative and compelling 2-3 sentence explanation for why '{term}' would make 
         a good company name for: {company_description}
 
-        Here is the description of {top_match['term']} from LOTR:
-        {top_match['description']}
+        Here is the description of {term} from LOTR:
+        {term_description}
         
         Keep the tone professional but playful, and reference the LOTR description in your explanation."""
         
@@ -609,91 +682,6 @@ class LOTRCompanyMatcher:
                 reasoning={"effort": "minimal"},
                 text={"verbosity": "medium"}
             )
-            explanation = response.output_text
+            return response.output_text
         except Exception as e:
-            explanation = f"Could not generate explanation: {str(e)}"
-        
-        # Write text report
-        with open(txt_filename, 'w', encoding='utf-8') as txtfile:
-            txtfile.write("=" * 80 + "\n")
-            txtfile.write("LOTR COMPANY NAME MATCHER REPORT\n")
-            txtfile.write("=" * 80 + "\n\n")
-            
-            txtfile.write(f"RECOMMENDED NAME: {top_match['term']}\n")
-            txtfile.write("-" * 80 + "\n\n")
-            
-            txtfile.write("COMPANY DESCRIPTION:\n")
-            txtfile.write(f"{company_description}\n\n")
-            
-            txtfile.write("WHY THIS NAME WORKS:\n")
-            txtfile.write(f"{explanation}\n\n")
-            
-            txtfile.write("ALL MATCHES:\n")
-            txtfile.write("-" * 80 + "\n")
-            
-            for result in sorted_results[:top_n]:
-                txtfile.write(f"\n{result['term']} - Score: {result['similarity']:.2f}\n")
-                txtfile.write(f"Source: {result['webpage']}\n")
-                txtfile.write(f"Description: {result['description']}\n")
-                txtfile.write("-" * 80 + "\n")
-        
-        # Write CSV as before
-        with open(csv_filename, 'w', newline='', encoding='utf-8') as csvfile:
-            fieldnames = ['similarity', 'term', 'webpage', 'description']
-            writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-            writer.writeheader()
-            writer.writerows(sorted_results)
-        
-        print(f"\nDetailed report saved to {txt_filename}")
-        
-        return sorted(matches, key=lambda x: x[1], reverse=True)[:top_n]
-
-def main():
-    matcher = LOTRCompanyMatcher()
-    
-    # Get input from user
-    company_description = input("Enter your company description (~ 10 words): ")
-    # wiki_page = input("Enter the LOTR wiki page URL: ")
-    wiki_page = 'https://lotr.fandom.com/wiki/The_Lord_of_the_Rings'          # use example page
-    
-    matches = matcher.find_matches(company_description, wiki_page)
-
-    print('\n')
-    print('-' * 80)
-    print('\n')
-    print(f"\n\n{matches[0][0]}: {company_description}")
-    
-    # Get the top match and generate a creative description
-    if matches:
-        top_term, top_score = matches[0]
-        
-        # Get the description for the top term from matcher's results
-        top_term_data = next(r for r in matcher.results_data if r['term'] == top_term)
-        term_description = top_term_data['description']
-        
-        prompt = f"""Write a creative and compelling 2-3 sentence explanation for why '{top_term}' would make 
-        a good company name for: {company_description}
-
-        Here is the description of {top_term} from LOTR:
-        {term_description}
-        
-        Keep the tone professional but playful, and reference the LOTR description in your explanation."""
-        
-        try:
-            response = matcher.client.responses.create(
-                model="gpt-5-mini",
-                input=prompt,
-                reasoning={"effort": "minimal"},
-                text={"verbosity": "medium"}
-            )
-            explanation = response.output_text
-            print(f"\n{explanation}\n")
-        except Exception as e:
-            print(f"\nCouldn't generate explanation: {str(e)}")
-    
-    print("\nTop LOTR-inspired name suggestions from the page:")
-    for term, score in matches:
-        print(f"{term}: {score:.2f} similarity score")    
-
-if __name__ == "__main__":
-    main()
+            return f"Could not generate explanation: {str(e)}"

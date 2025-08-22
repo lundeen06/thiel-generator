@@ -6,71 +6,82 @@ Generate Peter Thiel-style company names using the Lord of the Rings wiki becaus
 
 ## Overview
 
-This project uses OpenAI's GPT-3.5 to analyze semantic similarities between your company description and LOTR wiki entries, helping you find thematically appropriate names from Tolkien's rich mythology.
+This project uses GPT5 to analyze semantic similarities between your company description and LOTR wiki entries, helping you find thematically appropriate names from Tolkien's rich mythology.
 
 ## Features
 
-- Scrapes LOTR wiki pages for relevant terms and descriptions
-- Uses GPT-3.5 to analyze semantic similarities
-- Generates CSV reports of all matches with similarity scores
-- Finds the most thematically appropriate LOTR terms for your company
+- 🎨 **Beautiful CLI Interface** - Rich terminal UI with progress indicators and styled output
+- 🔍 **Smart Term Analysis** - Advanced algorithms with semantic matching and centrality scoring
+- 🤖 **AI-Powered Matching** - Uses GPT-5-mini to analyze thematic similarities
+- 📊 **Multiple Output Formats** - Generates both CSV data and formatted text reports
+- 🔑 **Easy Setup** - Automatic API key management and validation
+- ⚡ **Fast Pre-filtering** - Intelligent candidate selection before expensive AI analysis
 
 ## Prerequisites
 
-- Python 3.x
+- Python 3.8+
 - OpenAI API key
 
 ## Installation
 
-1. Clone the repository:
+### Option 1: Install from PyPI (when published)
+```bash
+pip install thiel-generator
 ```
-git clone https://github.com/yourusername/thiel-generator.git
+
+### Option 2: Install from source
+```bash
+git clone https://github.com/lundeen06/thiel-generator.git
 cd thiel-generator
+pip install -e .
 ```
-
-2. Install dependencies:
-```
-pip install -r requirements.txt
-```
-
-3. Create a `.env` file in the project root and add your OpenAI API key:
-```
-OPENAI_API_KEY=your_api_key_here
-```
-
-4. Run the script:
-```
-python generator.py
-```
-
 
 ## Usage
 
-Run the generator script:
-```
-python generator.py
+Simply run the command:
+```bash
+thiel-generator
 ```
 
-When prompted:
-1. Enter your company description (aim for about 10 words)
-2. The script will automatically search the main LOTR wiki page for relevant terms
-3. Results will be displayed in the console and saved to a timestamped CSV file
+The CLI will guide you through:
+1. **API Key Setup** (first time only) - Enter your OpenAI API key
+2. **Company Description** - Describe what your company does
+3. **AI Analysis** - Watch as it scrapes LOTR wiki and analyzes matches
+4. **Beautiful Results** - See your matches with scores and explanations
+5. **Automatic Reports** - Detailed CSV and text reports saved to `output/`
 
 ## Example
 
-Input: A data analytics company focusing on predictive modeling and risk assessment
+**Input:** "AI-powered data analytics platform"
 
-Output might include matches like:
-- Palantír (0.85) - The seeing stones used to gather intelligence
-- Galadriel's Mirror (0.75) - A tool for seeing possible futures
-- The Great Eye (0.70) - All-seeing surveillance and intelligence gathering
+**Output:**
+```
+🏆 RECOMMENDED COMPANY NAME
+┌─────────────────────────────────────────────────────────────────┐
+│ ✨ Perfect Match                                               │
+│                                                                 │
+│ Palantír                                                        │
+│                                                                 │
+│ Like the ancient seeing-stones of Númenor, Palantír offers     │
+│ unparalleled insight into vast datasets, revealing hidden      │
+│ patterns and future trends with crystalline clarity.           │
+└─────────────────────────────────────────────────────────────────┘
+
+📊 ALL MATCHES
+🏆  Name           Score    Vibe Check
+1   Palantír       0.94     🔥 Legendary
+2   Mirror         0.87     ⚡ Epic  
+3   Orthanc        0.82     ⚡ Epic
+4   Elessar        0.78     ✨ Solid
+5   Elrond         0.71     ✨ Solid
+```
 
 ## How It Works
 
-1. The script scrapes the LOTR wiki for relevant terms and their descriptions
-2. Each term is compared to your company description using GPT-3.5
-3. Similarity scores are calculated on a scale of 0.00 to 1.00
-4. Results are sorted by relevance and the top matches are presented
+1. **Wiki Scraping** - Extracts LOTR terms and builds relationship graphs
+2. **Smart Pre-filtering** - Uses keyword matching, centrality scoring, and name quality heuristics  
+3. **AI Analysis** - GPT-5-mini compares thematic similarities (0.00-1.00 scale)
+4. **Beautiful Output** - Rich terminal interface with explanations and multiple formats
 
 ## Contributing
 
