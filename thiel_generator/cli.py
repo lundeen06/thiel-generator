@@ -18,9 +18,9 @@ console = Console()
 
 BANNER = """
 ╭─────────────────────────────────────────────────────────────────╮
-│  🧙 THIEL GENERATOR - LOTR Company Name Matcher 🧙               │
+│  🧝 THIEL GENERATOR - LOTR Company Name Matcher 🧝               │
 │                                                                 │ 
-│  Generate Peter Thiel-style company names using                 │
+│  Generate Thiel-style company names using                       │
 │  Lord of the Rings wiki content and AI semantic matching        │
 ╰─────────────────────────────────────────────────────────────────╯
 """
@@ -152,7 +152,7 @@ def display_results(matches, company_description, matcher):
 @click.option('--no-save', is_flag=True, help='Skip saving results to files')
 def main(description, wiki_url, top_n, output_dir, no_save):
     """
-    🧙‍♂️ Generate Peter Thiel-style company names using LOTR content.
+    🧝‍♂️ Generate Thiel-style company names using LOTR content.
     
     This tool scrapes the Lord of the Rings wiki, analyzes terms using AI,
     and finds the perfect epic name for your company based on thematic similarity.
@@ -223,7 +223,7 @@ def main(description, wiki_url, top_n, output_dir, no_save):
         console.print("\n")
         console.print(Panel(
             "[bold bright_green]🎉 Name generation complete![/bold bright_green]\n\n"
-            "May your company be as legendary as Middle-earth! 🧙‍♂️⚡",
+            "May your company be as legendary as Middle-earth! 🧝‍♂️⚡",
             border_style="bright_green",
             padding=(1, 2)
         ))
@@ -236,7 +236,7 @@ def main(description, wiki_url, top_n, output_dir, no_save):
     except Exception as e:
         console.print(f"\n[bold red]❌ Unexpected error: {str(e)}[/bold red]")
         console.print("\n[dim]If this persists, please report the issue at:")
-        console.print("https://github.com/anthropics/claude-code/issues[/dim]")
+        console.print("https://github.com/lundeen06/thiel-generator/issues[/dim]")
         sys.exit(1)
 
 if __name__ == '__main__':
