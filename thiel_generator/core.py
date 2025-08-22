@@ -303,8 +303,17 @@ class LOTRCompanyMatcher:
         self.term_graph = TermGraph()
         self._centrality_calculated = False
 
-    def get_linked_terms(self, page_url: str) -> List[str]:
-        """Scrapes LOTR wiki page for all linked terms and builds relationship graph."""
+    def get_linked_terms(self, page_url: str, max_depth: int = 2, current_depth: int = 0, visited_urls: set = None) -> List[Dict]:
+        """Recursively scrapes LOTR wiki pages for all linked terms and builds relationship graph."""
+        if visited_urls is None:
+            visited_urls = set()
+        
+        # Avoid infinite loops and limit depth
+        if current_depth >= max_depth or page_url in visited_urls:
+            return []
+        
+        visited_urls.add(page_url)
+        
         try:
             response = requests.get(page_url)
             soup = BeautifulSoup(response.content, 'html.parser')
@@ -318,6 +327,7 @@ class LOTRCompanyMatcher:
             linked_terms = []
             seen_terms = set()
             current_page_term = page_url.split('/')[-1].replace('_', ' ')
+            urls_to_crawl = []  # URLs for next level crawling
             
             # Find all links within paragraphs in the main content
             for paragraph in content.find_all('p'):
@@ -327,22 +337,28 @@ class LOTRCompanyMatcher:
                     # Only include internal wiki links and exclude special pages
                     if (link['href'].startswith('/wiki/') and 
                         ':' not in link['href'] and 
-                        'File:' not in link['href']):
+                        'File:' not in link['href'] and
+                        'Category:' not in link['href']):
                         term = link.text.strip()
-                        # Only consider single word terms that start with capital letter
-                        if term and len(term.split()) == 1 and term[0].isupper():
+                        # Accept both single and multi-word terms that start with capital letter
+                        if term and len(term.split()) <= 3 and term[0].isupper():
                             paragraph_terms.append(term)
                             
                             # Only add if we haven't seen this term before
                             if term not in seen_terms:
+                                full_url = f"{self.base_url}{link['href']}"
                                 term_data = {
                                     "term": term,
-                                    "url": f"{self.base_url}/wiki/{term}"
+                                    "url": full_url
                                 }
                                 linked_terms.append(term_data)
                                 # Add to trie for efficient searching
                                 self.term_trie.insert(term, term_data)
                                 seen_terms.add(term)
+                                
+                                # Add URL for next level crawling if not visited
+                                if current_depth < max_depth - 1 and full_url not in visited_urls:
+                                    urls_to_crawl.append(full_url)
                 
                 # Build graph edges: terms in same paragraph are related
                 # Mathematical basis: co-occurrence in text indicates semantic relationship
@@ -357,10 +373,21 @@ class LOTRCompanyMatcher:
                             self.term_graph.add_edge(term1, term2)
                             self.term_graph.add_edge(term2, term1)
             
+            # Recursively crawl linked pages
+            if current_depth < max_depth - 1:
+                # Limit the number of pages to crawl at each level to avoid explosion
+                for url in urls_to_crawl[:20]:  # Max 20 pages per level
+                    recursive_terms = self.get_linked_terms(url, max_depth, current_depth + 1, visited_urls)
+                    # Merge results, avoiding duplicates
+                    for term_data in recursive_terms:
+                        if term_data['term'] not in seen_terms:
+                            linked_terms.append(term_data)
+                            seen_terms.add(term_data['term'])
+            
             return linked_terms
             
         except Exception as e:
-            print(f"Error fetching page: {e}")
+            print(f"Error fetching page {page_url}: {e}")
             return []
 
     def get_semantic_similarity(self, text1: str, text2: str) -> float:
@@ -477,8 +504,8 @@ class LOTRCompanyMatcher:
     
     def pre_filter_terms(self, company_description: str, all_terms: List[Dict], max_candidates: int = 30) -> List[Dict]:
         """
-        Pre-filter terms using fast heuristics before expensive semantic analysis.
-        Returns top candidates ranked by combined score.
+        Pre-filter terms using company-specific heuristics before expensive semantic analysis.
+        Returns diversified candidates based on multiple scoring methods.
         """
         if not all_terms:
             return []
@@ -490,57 +517,119 @@ class LOTRCompanyMatcher:
             self._centrality_calculated = True
         
         keywords = self.extract_keywords(company_description)
-        candidates = []
         
+        # Use multiple scoring strategies for diversity
+        strategies = []
+        
+        # Strategy 1: Keyword-focused selection (60% keyword matching weight)
+        keyword_candidates = self._score_by_keywords(all_terms, keywords, 0.6, 0.25, 0.15)
+        strategies.append(('keyword', keyword_candidates[:15]))
+        
+        # Strategy 2: Centrality-focused selection (high importance terms)
+        centrality_candidates = self._score_by_centrality(all_terms, keywords, 0.2, 0.6, 0.2)
+        strategies.append(('centrality', centrality_candidates[:10]))
+        
+        # Strategy 3: Random selection from high-quality terms for diversity
+        quality_candidates = self._score_by_quality(all_terms, keywords, 0.3, 0.2, 0.5)
+        import random
+        random.shuffle(quality_candidates[:50])  # Shuffle top 50 quality terms
+        strategies.append(('random_quality', quality_candidates[:10]))
+        
+        # Combine strategies while avoiding duplicates
+        final_candidates = []
+        seen_terms = set()
+        
+        for strategy_name, candidates in strategies:
+            for candidate in candidates:
+                term = candidate['term_data']['term']
+                if term not in seen_terms:
+                    final_candidates.append(candidate['term_data'])
+                    seen_terms.add(term)
+                    if len(final_candidates) >= max_candidates:
+                        break
+            if len(final_candidates) >= max_candidates:
+                break
+        
+        return final_candidates[:max_candidates]
+    
+    def _score_by_keywords(self, all_terms: List[Dict], keywords: List[str], kw_weight: float, cent_weight: float, qual_weight: float) -> List[Dict]:
+        """Score terms heavily based on keyword matching."""
+        candidates = []
         for term_data in all_terms:
             term = term_data['term']
-            score = 0.0
-            
-            # 1. Keyword matching (fuzzy via trie) - 40% weight
-            keyword_match = 0.0
+            score = self._calculate_term_score(term, keywords, kw_weight, cent_weight, qual_weight)
+            candidates.append({'term_data': term_data, 'score': score})
+        return sorted(candidates, key=lambda x: x['score'], reverse=True)
+    
+    def _score_by_centrality(self, all_terms: List[Dict], keywords: List[str], kw_weight: float, cent_weight: float, qual_weight: float) -> List[Dict]:
+        """Score terms heavily based on graph centrality (importance in LOTR)."""
+        candidates = []
+        for term_data in all_terms:
+            term = term_data['term']
+            score = self._calculate_term_score(term, keywords, kw_weight, cent_weight, qual_weight)
+            candidates.append({'term_data': term_data, 'score': score})
+        return sorted(candidates, key=lambda x: x['score'], reverse=True)
+    
+    def _score_by_quality(self, all_terms: List[Dict], keywords: List[str], kw_weight: float, cent_weight: float, qual_weight: float) -> List[Dict]:
+        """Score terms heavily based on name quality heuristics."""
+        candidates = []
+        for term_data in all_terms:
+            term = term_data['term']
+            score = self._calculate_term_score(term, keywords, kw_weight, cent_weight, qual_weight)
+            candidates.append({'term_data': term_data, 'score': score})
+        return sorted(candidates, key=lambda x: x['score'], reverse=True)
+    
+    def _calculate_term_score(self, term: str, keywords: List[str], kw_weight: float, cent_weight: float, qual_weight: float) -> float:
+        """Calculate weighted score for a term."""
+        score = 0.0
+        
+        # 1. Keyword matching (with semantic similarity)
+        keyword_match = 0.0
+        if keywords:
             for keyword in keywords:
-                # Exact prefix match
-                if term.lower().startswith(keyword):
+                # Exact substring match
+                if keyword in term.lower():
                     keyword_match += 1.0
-                # Fuzzy match
-                fuzzy_results = self.term_trie.fuzzy_search(keyword, max_distance=2)
-                for fuzzy_term_data, distance in fuzzy_results:
-                    if fuzzy_term_data['term'] == term:
-                        keyword_match += max(0, (3 - distance) / 3)  # Distance penalty
-                        break
+                # Prefix match
+                elif term.lower().startswith(keyword):
+                    keyword_match += 0.8
+                # Suffix match  
+                elif term.lower().endswith(keyword):
+                    keyword_match += 0.6
+                # Character overlap
+                else:
+                    overlap = len(set(keyword) & set(term.lower())) / len(set(keyword))
+                    keyword_match += overlap * 0.4
             
-            score += (keyword_match / len(keywords)) * 0.4
-            
-            # 2. Graph centrality - 35% weight
-            centrality = self.term_graph.get_centrality(term)
-            score += centrality * 0.35
-            
-            # 3. Name quality heuristics - 25% weight
-            name_quality = 0.0
-            # Prefer shorter terms (better company names)
-            if len(term) <= 8:
-                name_quality += 0.5
-            # Prefer terms with interesting characters
-            if any(c in term for c in 'áéíóúâêîôû'):
-                name_quality += 0.3
-            # Avoid very common terms
-            if not any(common in term.lower() for common in ['man', 'son', 'the']):
-                name_quality += 0.2
-            
-            score += name_quality * 0.25
-            
-            candidates.append({
-                'term_data': term_data,
-                'pre_filter_score': score,
-                'centrality': centrality,
-                'keyword_match': keyword_match
-            })
+            score += (keyword_match / len(keywords)) * kw_weight
         
-        # Sort by combined score and return top candidates
-        candidates.sort(key=lambda x: x['pre_filter_score'], reverse=True)
-        top_candidates = candidates[:max_candidates]
+        # 2. Graph centrality
+        centrality = self.term_graph.get_centrality(term)
+        score += centrality * cent_weight
         
-        return [c['term_data'] for c in top_candidates]
+        # 3. Name quality heuristics
+        name_quality = 0.0
+        # Prefer shorter terms (better company names)
+        if len(term) <= 8:
+            name_quality += 0.4
+        elif len(term) <= 12:
+            name_quality += 0.2
+        
+        # Prefer terms with interesting characters
+        if any(c in term for c in 'áéíóúâêîôû'):
+            name_quality += 0.3
+        
+        # Avoid very common terms
+        if not any(common in term.lower() for common in ['man', 'son', 'the', 'of']):
+            name_quality += 0.2
+        
+        # Prefer terms that sound like company names
+        if term[0].isupper() and not term.isupper():
+            name_quality += 0.1
+        
+        score += name_quality * qual_weight
+        
+        return score
 
     def find_matches(self, company_description: str, wiki_page_url: str = None, top_n: int = 10, progress_callback=None) -> List[Tuple[str, float]]:
         """Finds LOTR terms from a specific wiki page that best match the company description."""
@@ -550,17 +639,17 @@ class LOTRCompanyMatcher:
         if wiki_page_url is None:
             wiki_page_url = 'https://lotr.fandom.com/wiki/The_Lord_of_the_Rings'
         
-        # Get all linked terms from the specified wiki page
+        # Get all linked terms from the specified wiki page (with recursive crawling)
         if progress_callback:
-            progress_callback("Scraping LOTR wiki for terms...")
-        linked_terms = self.get_linked_terms(wiki_page_url)
+            progress_callback("Scraping LOTR wiki for terms (2 layers deep)...")
+        linked_terms = self.get_linked_terms(wiki_page_url, max_depth=2)
         
         if progress_callback:
-            progress_callback(f"Found {len(linked_terms)} total terms from wiki page")
+            progress_callback(f"Found {len(linked_terms)} total terms from recursive wiki crawling")
         
-        # PRE-FILTER: Reduce to top candidates using fast heuristics
+        # PRE-FILTER: Reduce to top candidates using company-specific heuristics
         if progress_callback:
-            progress_callback("Pre-filtering terms using smart heuristics...")
+            progress_callback("Pre-filtering terms using company-specific heuristics...")
         filtered_terms = self.pre_filter_terms(company_description, linked_terms, max_candidates=30)
         
         if progress_callback:
