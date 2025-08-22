@@ -3,3 +3,5 @@
 /output
 __pycache__
 thiel_generator.egg-info
+.DS_Store
+/build

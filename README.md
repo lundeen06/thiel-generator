@@ -4,6 +4,10 @@
 </p>
 Generate Thiel-style company names using the LOTR wiki because the world needs more interesting company names — and with this CLI tool, you can really step it up.
 
+<p align="center">
+  <img src="./assets/cli.png" alt="CLI Interface" width="400">
+</p>
+
 ## Overview
 This CLI tool uses GPT5 to analyze semantic similarities between your company description and LOTR wiki entries, helping you find thematically appropriate names from Tolkien's rich mythology.
 
@@ -41,10 +45,6 @@ Simply run the command:
 ```bash
 thiel-generator
 ```
-
-<p align="center">
-  <img src="./assets/cli.png" alt="CLI Interface" width="800">
-</p>
 
 The CLI will guide you through:
 1. **API Key Setup** (first time only) - Enter your OpenAI API key
