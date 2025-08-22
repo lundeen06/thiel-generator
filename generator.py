@@ -62,7 +62,7 @@ class LOTRCompanyMatcher:
         """Uses GPT to compare semantic similarity between two texts."""
         try:
             response = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model="gpt-5-mini",
                 messages=[
                     {"role": "system", "content": """You are a company name vibe matcher. Your task is to:
                     1. Rate how cool and fitting a LOTR term would fit as a company name GIVEN THE COMPANY DESCRIPTION. MAKE SURE THE THEMES ARE SIMILAR!
@@ -197,7 +197,7 @@ class LOTRCompanyMatcher:
         
         try:
             response = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model="gpt-5-mini",
                 messages=[{"role": "user", "content": prompt}]
             )
             explanation = response.choices[0].message.content
@@ -272,7 +272,7 @@ def main():
         
         try:
             response = matcher.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model="gpt-5-mini",
                 messages=[{"role": "user", "content": prompt}]
             )
             explanation = response.choices[0].message.content
