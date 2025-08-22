@@ -1,3 +1,5 @@
 
 .env
 /output
+__pycache__
+thiel_generator.egg-info
