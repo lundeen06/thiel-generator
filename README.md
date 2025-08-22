@@ -43,6 +43,10 @@ Simply run the command:
 thiel-generator
 ```
 
+<p align="center">
+  <img src="./assets/cli.png" alt="CLI Interface" width="800">
+</p>
+
 The CLI will guide you through:
 1. **API Key Setup** (first time only) - Enter your OpenAI API key
 2. **Company Description** - Describe what your company does
@@ -78,9 +82,12 @@ The CLI will guide you through:
 
 ## How It Works
 
-1. **Wiki Scraping** - Extracts LOTR terms and builds relationship graphs
-2. **Smart Pre-filtering** - Uses keyword matching, centrality scoring, and name quality heuristics  
-3. **AI Analysis** - GPT-5-mini compares thematic similarities (0.00-1.00 scale)
+1. **Recursive Wiki Scraping** - Crawls LOTR wiki 2 layers deep, finding 300+ terms (vs 75 previously)
+2. **Company-Specific Pre-filtering** - Uses multiple strategies:
+   - **Keyword-focused**: Terms matching your company description  
+   - **Medium-centrality**: Important but not over-connected LOTR terms
+   - **Quality random**: Diverse selection from company-name-worthy terms
+3. **AI Semantic Analysis** - GPT-5-mini compares thematic similarities (0.00-1.00 scale)
 4. **Beautiful Output** - Rich terminal interface with explanations and multiple formats
 
 ## Contributing
