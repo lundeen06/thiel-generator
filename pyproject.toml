@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thiel-generator"
+version = "1.0.0"
+description = "Generate Peter Thiel-style company names using Lord of the Rings wiki content"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "Lundeen Cahilly", email = "lundeen.cahilly@example.com"}
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.3",
+    "openai>=1.50.0",
+    "python-dotenv>=1.0.0",
+    "click>=8.0.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+thiel-generator = "thiel_generator.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/lundeen06/thiel-generator"
+Repository = "https://github.com/lundeen06/thiel-generator"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["thiel_generator*"]
