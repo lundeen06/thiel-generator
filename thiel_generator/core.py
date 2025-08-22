@@ -340,8 +340,17 @@ class LOTRCompanyMatcher:
                         'File:' not in link['href'] and
                         'Category:' not in link['href']):
                         term = link.text.strip()
-                        # Accept both single and multi-word terms that start with capital letter
-                        if term and len(term.split()) <= 3 and term[0].isupper():
+                        words = term.split()
+                        connectors = {'of', 'the', 'and', 'in', 'at', 'to', 'from', 'with', 'by', 'for'}
+                        real_words = [w for w in words if w.lower() not in connectors]
+                        
+                        # Only accept company-name-worthy terms
+                        if (term and 
+                            len(real_words) <= 2 and  # Max 2 real words
+                            len(words) <= 3 and  # Max 3 total words
+                            term[0].isupper() and
+                            '-' not in term and  # No hyphenated words
+                            not any(bad in term.lower() for bad in ['playing', 'game', 'role', 'movie', 'book', 'edition', 'vol', 'chapter', 'rpg'])):
                             paragraph_terms.append(term)
                             
                             # Only add if we haven't seen this term before
@@ -534,14 +543,7 @@ class LOTRCompanyMatcher:
         filtered_random_terms = []
         for term_data in all_terms:
             term = term_data['term']
-            words = term.split()
-            # Only include terms that could reasonably be company names
-            if (len(words) <= 3 and  # Max 3 words
-                (len(words) <= 2 or any(connector in words for connector in ['of', 'the', 'and', 'in', 'at'])) and  # If 3 words, must have connector
-                len(term) <= 20 and  # Reasonable length
-                not any(bad in term.lower() for bad in ['playing', 'game', 'role', 'movie', 'book', 'edition', 'vol', 'chapter', 'rpg']) and  # Exclude meta terms
-                term[0].isupper() and  # Proper noun
-                not term.isupper()):  # Not all caps
+            if self._is_valid_company_name(term):
                 filtered_random_terms.append({'term_data': term_data, 'score': 0.0})
         
         random.shuffle(filtered_random_terms)
@@ -569,17 +571,33 @@ class LOTRCompanyMatcher:
         candidates = []
         for term_data in all_terms:
             term = term_data['term']
-            score = self._calculate_term_score(term, keywords, kw_weight, cent_weight, qual_weight)
-            candidates.append({'term_data': term_data, 'score': score})
+            if self._is_valid_company_name(term):
+                score = self._calculate_term_score(term, keywords, kw_weight, cent_weight, qual_weight)
+                candidates.append({'term_data': term_data, 'score': score})
         return sorted(candidates, key=lambda x: x['score'], reverse=True)
+    
+    def _is_valid_company_name(self, term: str) -> bool:
+        """Check if term is valid for a company name."""
+        words = term.split()
+        connectors = {'of', 'the', 'and', 'in', 'at', 'to', 'from', 'with', 'by', 'for'}
+        real_words = [w for w in words if w.lower() not in connectors]
+        
+        return (len(real_words) <= 2 and  # Max 2 real words
+                len(words) <= 3 and  # Max 3 total words
+                len(term) <= 20 and  # Reasonable length
+                '-' not in term and  # No hyphenated words
+                not any(bad in term.lower() for bad in ['playing', 'game', 'role', 'movie', 'book', 'edition', 'vol', 'chapter', 'rpg']) and  # Exclude meta terms
+                term[0].isupper() and  # Proper noun
+                not term.isupper())  # Not all caps
     
     def _score_by_centrality(self, all_terms: List[Dict], keywords: List[str], kw_weight: float, cent_weight: float, qual_weight: float) -> List[Dict]:
         """Score terms heavily based on graph centrality (importance in LOTR)."""
         candidates = []
         for term_data in all_terms:
             term = term_data['term']
-            score = self._calculate_term_score(term, keywords, kw_weight, cent_weight, qual_weight)
-            candidates.append({'term_data': term_data, 'score': score})
+            if self._is_valid_company_name(term):
+                score = self._calculate_term_score(term, keywords, kw_weight, cent_weight, qual_weight)
+                candidates.append({'term_data': term_data, 'score': score})
         return sorted(candidates, key=lambda x: x['score'], reverse=True)
     
     def _score_by_quality(self, all_terms: List[Dict], keywords: List[str], kw_weight: float, cent_weight: float, qual_weight: float) -> List[Dict]:
@@ -596,13 +614,14 @@ class LOTRCompanyMatcher:
         candidates = []
         for term_data in all_terms:
             term = term_data['term']
-            centrality = self.term_graph.get_centrality(term)
-            
-            # Only include terms with medium centrality (0.1 to 0.7 range)
-            # This excludes both totally disconnected and super-connected nodes
-            if 0.1 <= centrality <= 0.7:
-                score = self._calculate_term_score(term, keywords, 0.6, 0.2, 0.2)
-                candidates.append({'term_data': term_data, 'score': score})
+            if self._is_valid_company_name(term):
+                centrality = self.term_graph.get_centrality(term)
+                
+                # Only include terms with medium centrality (0.1 to 0.7 range)
+                # This excludes both totally disconnected and super-connected nodes
+                if 0.1 <= centrality <= 0.7:
+                    score = self._calculate_term_score(term, keywords, 0.6, 0.2, 0.2)
+                    candidates.append({'term_data': term_data, 'score': score})
         
         return sorted(candidates, key=lambda x: x['score'], reverse=True)
     
