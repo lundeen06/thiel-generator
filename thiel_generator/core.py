@@ -521,19 +521,31 @@ class LOTRCompanyMatcher:
         # Use multiple scoring strategies for diversity
         strategies = []
         
-        # Strategy 1: Keyword-focused selection (60% keyword matching weight)
-        keyword_candidates = self._score_by_keywords(all_terms, keywords, 0.6, 0.25, 0.15)
-        strategies.append(('keyword', keyword_candidates[:15]))
+        # Strategy 1: Pure keyword matching (no centrality bias)
+        keyword_candidates = self._score_by_keywords(all_terms, keywords, 0.9, 0.0, 0.1)
+        strategies.append(('keyword', keyword_candidates[:12]))
         
-        # Strategy 2: Centrality-focused selection (high importance terms)
-        centrality_candidates = self._score_by_centrality(all_terms, keywords, 0.2, 0.6, 0.2)
-        strategies.append(('centrality', centrality_candidates[:10]))
+        # Strategy 2: Medium-centrality terms (avoid super high-centrality nodes)
+        medium_centrality_candidates = self._get_medium_centrality_terms(all_terms, keywords)
+        strategies.append(('medium_centrality', medium_centrality_candidates[:8]))
         
-        # Strategy 3: Random selection from high-quality terms for diversity
-        quality_candidates = self._score_by_quality(all_terms, keywords, 0.3, 0.2, 0.5)
+        # Strategy 3: Random selection from company-name-worthy terms
         import random
-        random.shuffle(quality_candidates[:50])  # Shuffle top 50 quality terms
-        strategies.append(('random_quality', quality_candidates[:10]))
+        filtered_random_terms = []
+        for term_data in all_terms:
+            term = term_data['term']
+            words = term.split()
+            # Only include terms that could reasonably be company names
+            if (len(words) <= 3 and  # Max 3 words
+                (len(words) <= 2 or any(connector in words for connector in ['of', 'the', 'and', 'in', 'at'])) and  # If 3 words, must have connector
+                len(term) <= 20 and  # Reasonable length
+                not any(bad in term.lower() for bad in ['playing', 'game', 'role', 'movie', 'book', 'edition', 'vol', 'chapter', 'rpg']) and  # Exclude meta terms
+                term[0].isupper() and  # Proper noun
+                not term.isupper()):  # Not all caps
+                filtered_random_terms.append({'term_data': term_data, 'score': 0.0})
+        
+        random.shuffle(filtered_random_terms)
+        strategies.append(('random', filtered_random_terms[:10]))
         
         # Combine strategies while avoiding duplicates
         final_candidates = []
@@ -577,6 +589,21 @@ class LOTRCompanyMatcher:
             term = term_data['term']
             score = self._calculate_term_score(term, keywords, kw_weight, cent_weight, qual_weight)
             candidates.append({'term_data': term_data, 'score': score})
+        return sorted(candidates, key=lambda x: x['score'], reverse=True)
+    
+    def _get_medium_centrality_terms(self, all_terms: List[Dict], keywords: List[str]) -> List[Dict]:
+        """Get terms with medium centrality (not the super-connected nodes)."""
+        candidates = []
+        for term_data in all_terms:
+            term = term_data['term']
+            centrality = self.term_graph.get_centrality(term)
+            
+            # Only include terms with medium centrality (0.1 to 0.7 range)
+            # This excludes both totally disconnected and super-connected nodes
+            if 0.1 <= centrality <= 0.7:
+                score = self._calculate_term_score(term, keywords, 0.6, 0.2, 0.2)
+                candidates.append({'term_data': term_data, 'score': score})
+        
         return sorted(candidates, key=lambda x: x['score'], reverse=True)
     
     def _calculate_term_score(self, term: str, keywords: List[str], kw_weight: float, cent_weight: float, qual_weight: float) -> float:

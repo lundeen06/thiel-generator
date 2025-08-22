@@ -236,7 +236,7 @@ def main(description, wiki_url, top_n, output_dir, no_save):
     except Exception as e:
         console.print(f"\n[bold red]❌ Unexpected error: {str(e)}[/bold red]")
         console.print("\n[dim]If this persists, please report the issue at:")
-        console.print("https://github.com/anthropics/claude-code/issues[/dim]")
+        console.print("https://github.com/lundeen06/thiel-generator/issues[/dim]")
         sys.exit(1)
 
 if __name__ == '__main__':
