@@ -2,11 +2,10 @@
 <p align="center">
   <img src="./assets/hero.png" alt="Thiel Company Name Generator">
 </p>
-Generate Peter Thiel-style company names using the Lord of the Rings wiki because it's fun. This tool helps create meaningful company names by finding thematic connections between your company's description and LOTR universe elements.
+Generate Thiel-style company names using the LOTR wiki because the world needs more interesting company names — and with this CLI tool, you can really step it up.
 
 ## Overview
-
-This project uses GPT5 to analyze semantic similarities between your company description and LOTR wiki entries, helping you find thematically appropriate names from Tolkien's rich mythology.
+This CLI tool uses GPT5 to analyze semantic similarities between your company description and LOTR wiki entries, helping you find thematically appropriate names from Tolkien's rich mythology.
 
 ## Features
 
