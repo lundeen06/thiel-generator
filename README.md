@@ -4,10 +4,6 @@
 </p>
 Generate Thiel-style company names using the LOTR wiki because the world needs more interesting company names — and with this CLI tool, you can really step it up.
 
-<p align="center">
-  <img src="./assets/cli.png" alt="CLI Interface" width="400">
-</p>
-
 ## Overview
 This CLI tool uses GPT5 to analyze semantic similarities between your company description and LOTR wiki entries, helping you find thematically appropriate names from Tolkien's rich mythology.
 
@@ -45,6 +41,9 @@ Simply run the command:
 ```bash
 thiel-generator
 ```
+<p align="left">
+  <img src="./assets/cli.png" alt="CLI Interface" width="80%">
+</p>
 
 The CLI will guide you through:
 1. **API Key Setup** (first time only) - Enter your OpenAI API key
@@ -52,32 +51,6 @@ The CLI will guide you through:
 3. **AI Analysis** - Watch as it scrapes LOTR wiki and analyzes matches
 4. **Beautiful Results** - See your matches with scores and explanations
 5. **Automatic Reports** - Detailed CSV and text reports saved to `output/`
-
-## Example
-
-**Input:** "AI-powered data analytics platform"
-
-**Output:**
-```
-🏆 RECOMMENDED COMPANY NAME
-┌─────────────────────────────────────────────────────────────────┐
-│ ✨ Perfect Match                                               │
-│                                                                 │
-│ Palantír                                                        │
-│                                                                 │
-│ Like the ancient seeing-stones of Númenor, Palantír offers     │
-│ unparalleled insight into vast datasets, revealing hidden      │
-│ patterns and future trends with crystalline clarity.           │
-└─────────────────────────────────────────────────────────────────┘
-
-📊 ALL MATCHES
-🏆  Name           Score    Vibe Check
-1   Palantír       0.94     🔥 Legendary
-2   Mirror         0.87     ⚡ Epic  
-3   Orthanc        0.82     ⚡ Epic
-4   Elessar        0.78     ✨ Solid
-5   Elrond         0.71     ✨ Solid
-```
 
 ## How It Works
 
